@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>သူငယ်ချင်းအတွက် Fun Game 💖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Noto Sans Myanmar",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:#5b2a3d;
+    background:
+      radial-gradient(600px 400px at 15% -5%, #ffe3ef 0%, transparent 60%),
+      radial-gradient(700px 500px at 110% 20%, #fff3d6 0%, transparent 55%),
+      linear-gradient(180deg,#fff7fa 0%,#ffeef5 45%,#fff9f0 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;min-height:48px}
+  button:focus-visible,a:focus-visible{outline:3px solid #f5b942;outline-offset:2px}
+
+  /* floating background hearts/stars */
+  #floaties{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .floaty{position:absolute;bottom:-40px;opacity:.55;animation:rise linear infinite;will-change:transform}
+  @keyframes rise{
+    0%{transform:translateY(0) rotate(0deg)}
+    100%{transform:translateY(-110vh) rotate(40deg)}
+  }
+
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:20px 16px 36px}
+
+  /* header */
+  header{text-align:center;padding:18px 8px 8px}
+  .badge{
+    display:inline-block;background:#fff;border:1.5px solid #ffd3e2;color:#e0507e;
+    font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(224,80,126,.12);
+  }
+  h1{
+    font-family:"Baloo 2","Noto Sans Myanmar",sans-serif;
+    font-size:clamp(28px,8vw,40px);line-height:1.35;margin:14px 0 6px;color:#c62b5e;
+    letter-spacing:.2px;
+  }
+  .sub{margin:0 auto;max-width:420px;font-size:15px;line-height:1.9;color:#8a5568}
+  .hero-hearts{font-size:22px;letter-spacing:8px;margin-top:12px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  /* nav chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+  .chips a{
+    text-decoration:none;background:#fff;color:#c62b5e;font-size:13.5px;font-weight:700;
+    padding:10px 14px;border-radius:999px;border:1.5px solid #ffd3e2;min-height:40px;
+    display:inline-flex;align-items:center;box-shadow:0 3px 10px rgba(224,80,126,.10);
+  }
+  .chips a:active{transform:scale(.96)}
+
+  /* cards */
+  .card{
+    background:rgba(255,255,255,.92);
+    border:1.5px solid #ffe0ec;
+    border-radius:26px;
+    padding:22px 18px;
+    margin-top:18px;
+    box-shadow:0 12px 32px rgba(198,43,94,.10);
+  }
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .icon{
+    flex:0 0 auto;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;
+    font-size:24px;background:linear-gradient(145deg,#ffe3ef,#fff3d6);
+    border:1.5px solid #ffd3e2;
+  }
+  h2{font-size:19px;margin:0;color:#a81f4f;line-height:1.5}
+  .desc{margin:2px 0 0;font-size:14px;line-height:1.85;color:#8a5568}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(135deg,#ff6b9d,#e83e7c);
+    color:#fff;font-size:16px;font-weight:800;
+    padding:14px 26px;border-radius:999px;min-height:54px;
+    box-shadow:0 8px 20px rgba(232,62,124,.35);
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.95);box-shadow:0 4px 12px rgba(232,62,124,.3)}
+  .btn.gold{background:linear-gradient(135deg,#ffc94d,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.35);color:#5b3a00}
+  .btn.soft{background:#fff;color:#c62b5e;border:2px solid #ffb9d2;box-shadow:0 6px 16px rgba(224,80,126,.15)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .center{text-align:center}
+
+  .stats{display:flex;gap:10px;margin:14px 0}
+  .stat{
+    flex:1;background:#fff5f8;border:1.5px solid #ffe0ec;border-radius:18px;
+    padding:10px 6px;text-align:center;
+  }
+  .stat .num{font-family:"Baloo 2",sans-serif;font-size:26px;font-weight:800;color:#c62b5e;line-height:1.2}
+  .stat .lbl{font-size:12.5px;color:#a06a7d;font-weight:600}
+
+  .result{
+    display:none;margin-top:14px;background:linear-gradient(145deg,#fff5f8,#fffaf0);
+    border:1.5px dashed #ffb9d2;border-radius:18px;padding:16px;
+    font-size:15.5px;line-height:1.9;text-align:center;color:#7a2b47;
+  }
+  .result.show{display:block;animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  /* heart catcher arena */
+  .arena{
+    position:relative;height:320px;border-radius:20px;overflow:hidden;margin-top:14px;
+    background:linear-gradient(180deg,#ffeef5,#fff7fa 70%,#fff3d6);
+    border:1.5px solid #ffe0ec;
+    touch-action:manipulation;
+  }
+  .arena .hint{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    padding:20px;color:#b07a8e;font-size:15px;line-height:1.9;pointer-events:none;
+  }
+  .fall-heart{
+    position:absolute;top:-50px;background:none;padding:6px;min-height:52px;min-width:52px;
+    font-size:38px;line-height:1;animation:fall linear forwards;will-change:transform;
+    filter:drop-shadow(0 4px 6px rgba(232,62,124,.35));
+  }
+  @keyframes fall{to{transform:translateY(400px) rotate(24deg)}}
+  .plus-one{
+    position:absolute;font-family:"Baloo 2",sans-serif;font-weight:800;color:#e83e7c;
+    font-size:20px;pointer-events:none;animation:floatUp .8s ease forwards;z-index:3;
+  }
+  @keyframes floatUp{to{transform:translateY(-46px);opacity:0}}
+
+  /* runaway */
+  .runway{
+    position:relative;height:210px;margin-top:14px;border-radius:20px;
+    background:linear-gradient(180deg,#fff5f8,#fffaf0);border:1.5px solid #ffe0ec;overflow:hidden;
+  }
+  #yesBtn{position:absolute;left:8%;top:50%;transform:translateY(-50%);transition:transform .2s ease,padding .2s ease,font-size .2s ease;z-index:2}
+  #yesBtn:active{transform:translateY(-50%) scale(.95)}
+  #noBtn{
+    position:absolute;right:8%;top:50%;transform:translateY(-50%);
+    background:#fff;color:#8a5568;border:2px solid #e8ccd6;border-radius:999px;
+    font-size:16px;font-weight:700;padding:14px 28px;min-height:54px;
+    transition:left .25s ease,top .25s ease,transform .25s ease,font-size .25s ease,padding .25s ease;
+    z-index:2;white-space:nowrap;
+  }
+  .dodge-note{text-align:center;font-size:13.5px;color:#b07a8e;margin:10px 0 0;min-height:24px;line-height:1.7}
+
+  /* lucky / compliment message box */
+  .msg-box{
+    margin-top:14px;min-height:96px;display:grid;place-items:center;text-align:center;
+    background:linear-gradient(145deg,#fff5f8,#fffaf0);border:1.5px dashed #ffb9d2;
+    border-radius:20px;padding:18px;font-size:16.5px;line-height:2;color:#7a2b47;font-weight:600;
+  }
+  .msg-box.pop{animation:pop .35s ease}
+
+  /* star tap */
+  .star-btn{
+    display:block;margin:16px auto 4px;width:170px;height:170px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff7d6,#ffe9a8 60%,#ffd76e);
+    border:3px solid #f5c542;font-size:88px;line-height:1;
+    box-shadow:0 14px 34px rgba(245,197,66,.45),inset 0 -8px 18px rgba(245,158,11,.25);
+    transition:transform .08s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  .star-btn:active{transform:scale(.92) rotate(-6deg)}
+  .star-btn:disabled{opacity:.6}
+
+  /* memory */
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .mem-card{
+    position:relative;aspect-ratio:1;border-radius:16px;background:none;padding:0;min-height:64px;
+    perspective:500px;
+  }
+  .mem-inner{position:absolute;inset:0;transition:transform .45s ease;transform-style:preserve-3d}
+  .mem-card.flipped .mem-inner{transform:rotateY(180deg)}
+  .mem-face{
+    position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:32px;
+  }
+  .mem-front{background:linear-gradient(145deg,#ff8fb5,#e83e7c);color:#fff;border:2px solid #ffb9d2;box-shadow:0 6px 14px rgba(232,62,124,.28)}
+  .mem-back{background:#fff5f8;border:2px solid #ffb9d2;transform:rotateY(180deg)}
+  .mem-card.matched .mem-back{background:#e9fbef;border-color:#8fe3b0}
+  .mem-card.matched{animation:wiggle .5s ease}
+  @keyframes wiggle{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+
+  /* gift boxes */
+  .gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .gift{
+    background:linear-gradient(160deg,#fff5f8,#fffaf0);border:2px solid #ffd3e2;
+    border-radius:20px;padding:18px 6px 14px;text-align:center;min-height:118px;
+    transition:transform .15s ease;
+  }
+  .gift:active{transform:scale(.94)}
+  .gift .box{font-size:52px;line-height:1.2;display:block}
+  .gift .cap{font-size:13px;font-weight:700;color:#c62b5e;margin-top:6px;display:block;line-height:1.6}
+  .gift.opened{background:#fff;border-style:dashed}
+  .gift.opened .box{animation:pop .4s ease}
+
+  /* quiz */
+  .quiz-q{font-size:17px;font-weight:700;line-height:1.9;color:#7a2b47;margin:14px 0 12px;text-align:center}
+  .quiz-opts{display:grid;gap:10px}
+  .quiz-opt{
+    background:#fff5f8;border:2px solid #ffd3e2;border-radius:16px;padding:14px 16px;
+    font-size:15.5px;font-weight:600;color:#7a2b47;text-align:left;min-height:54px;line-height:1.7;
+    transition:transform .12s ease,background .12s ease;
+  }
+  .quiz-opt:active{transform:scale(.98)}
+  .quiz-opt.picked{background:#ffe3ef;border-color:#ff8fb5}
+  .quiz-progress{display:flex;gap:6px;justify-content:center;margin-top:4px}
+  .quiz-progress span{width:26px;height:8px;border-radius:99px;background:#ffe0ec}
+  .quiz-progress span.done{background:linear-gradient(90deg,#ff6b9d,#f5b942)}
+
+  /* telegram */
+  .tg-card{
+    margin-top:22px;text-align:center;border-radius:26px;padding:26px 20px;color:#fff;
+    background:linear-gradient(140deg,#ff6b9d,#e83e7c 55%,#f59e0b 130%);
+    box-shadow:0 16px 36px rgba(232,62,124,.35);
+  }
+  .tg-card h2{color:#fff;font-size:20px}
+  .tg-card p{margin:8px auto 16px;max-width:380px;font-size:14.5px;line-height:1.9;color:#ffeef5}
+  .tg-btn{
+    display:inline-flex;align-items:center;gap:8px;background:#fff;color:#c62b5e;
+    text-decoration:none;font-size:16.5px;font-weight:800;padding:15px 30px;
+    border-radius:999px;min-height:56px;box-shadow:0 10px 24px rgba(0,0,0,.18);
+  }
+  .tg-btn:active{transform:scale(.95)}
+  footer{text-align:center;font-size:13px;color:#b07a8e;line-height:1.9;margin-top:20px}
+
+  /* confetti */
+  .confetti{position:fixed;top:-40px;z-index:50;pointer-events:none;animation:confFall linear forwards}
+  @keyframes confFall{
+    0%{transform:translateY(0) rotate(0deg);opacity:1}
+    100%{transform:translateY(110vh) rotate(340deg);opacity:.9}
+  }
+
+  @media (max-width:380px){
+    .gifts{gap:8px}.gift .box{font-size:42px}
+    .mem-face{font-size:26px}
+    .star-btn{width:150px;height:150px;font-size:76px}
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);z-index:60;background:#c62b5e;color:#fff;
+    font-size:15.5px;font-weight:700;padding:14px 24px;border-radius:999px;
+    box-shadow:0 14px 32px rgba(198,43,94,.4);opacity:0;pointer-events:none;
+    transition:transform .4s ease,opacity .4s ease;white-space:nowrap;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  @media (prefers-reduced-motion:reduce){
+    .floaty,.hero-hearts{animation:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div id="floaties" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="wrap">
+  <header>
+    <span class="badge">✨ Boss က သူငယ်ချင်းအတွက် လုပ်ပေးထားတာ ✨</span>
+    <h1>သူငယ်ချင်းအတွက်<br>Fun Game 💖</h1>
+    <p class="sub">ပျော်စရာ mini game လေးတွေ စုထားတယ်။<br>တစ်ခုချင်း နှိပ်ကစားကြည့်နော် 🌸</p>
+    <div class="hero-hearts" aria-hidden="true">💗 ⭐ 💗 ⭐ 💗</div>
+    <nav class="chips" aria-label="Games">
+      <a href="#heart">💖 အသည်းဖမ်း</a>
+      <a href="#question">💕 မေးခွန်း</a>
+      <a href="#lucky">✨ ကံကောင်းစာ</a>
+      <a href="#star">⭐ ကြယ်နှိပ်</a>
+      <a href="#memory">🃏 မှတ်ဉာဏ်</a>
+      <a href="#gift">🎁 လက်ဆောင်</a>
+      <a href="#compliment">💌 ချီးကျူးစာ</a>
+      <a href="#quiz">🌈 Quiz</a>
+    </nav>
+  </header>
+
+  <!-- 1. Heart Catcher -->
+  <section class="card" id="heart">
+    <div class="card-head">
+      <div class="icon">💖</div>
+      <div>
+        <h2>အသည်းဖမ်း Game</h2>
+        <p class="desc">Heart Catcher — ကျလာတဲ့ အသည်းလေးတွေကို ၃၀ စက္ကန့်အတွင်း ဖမ်းပါ</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="heartScore">0</div><div class="lbl">ဖမ်းမိတာ 💗</div></div>
+      <div class="stat"><div class="num" id="heartTime">30</div><div class="lbl">ကျန်ချိန် (စက္ကန့်) ⏰</div></div>
+    </div>
+    <div class="arena" id="arena">
+      <div class="hint" id="arenaHint">အဆင်သင့်ဖြစ်ရင်<br>အောက်က ခလုတ်ကို နှိပ်ပြီး စပါနော် 💕</div>
+    </div>
+    <div class="result" id="heartResult"></div>
+    <p class="center" style="margin:16px 0 0">
+      <button class="btn" id="heartStart" type="button">▶️ စမယ်</button>
+    </p>
+  </section>
+
+  <!-- 2. Runaway question -->
+  <section class="card" id="question">
+    <div class="card-head">
+      <div class="icon">💕</div>
+      <div>
+        <h2>မေးခွန်းလေး တစ်ခု</h2>
+        <p class="desc">ရိုးရိုးသားသား ဖြေပေးနော် 😊</p>
+      </div>
+    </div>
+    <p class="quiz-q">သူငယ်ချင်း အမြဲဖြစ်မလား? 💕</p>
+    <div class="runway" id="runway">
+      <button class="btn" id="yesBtn" type="button">ဟုတ်တယ် 💖</button>
+      <button id="noBtn" type="button">မဟုတ်ဘူး 🙈</button>
+    </div>
+    <p class="dodge-note" id="dodgeNote"></p>
+    <div class="result" id="yesResult"></div>
+  </section>
+
+  <!-- 3. Lucky message -->
+  <section class="card" id="lucky">
+    <div class="card-head">
+      <div class="icon">✨</div>
+      <div>
+        <h2>ဒီနေ့ ကံကောင်းစာ</h2>
+        <p class="desc">နှိပ်တိုင်း စာလေး အသစ်တစ်ခု ပေါ်လာမယ်</p>
+      </div>
+    </div>
+    <div class="msg-box" id="luckyBox">ခလုတ်လေး နှိပ်ပြီး<br>ဒီနေ့ ကံကို ကြည့်ရအောင် ✨</div>
+    <p class="center" style="margin:16px 0 0">
+      <button class="btn gold" id="luckyBtn" type="button">ဒီနေ့ ကံကောင်းစာ နှိပ်ပါ ✨</button>
+    </p>
+  </section>
+
+  <!-- 4. Star tap -->
+  <section class="card" id="star">
+    <div class="card-head">
+      <div class="icon">⭐</div>
+      <div>
+        <h2>ကြယ်နှိပ် အမြန် Game</h2>
+        <p class="desc">Star Tap — ၁၀ စက္ကန့်အတွင်း ကြယ်ကို အမြန်ဆုံး နှိပ်ပါ</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="starCount">0</div><div class="lbl">နှိပ်ထားတာ ⭐</div></div>
+      <div class="stat"><div class="num" id="starTime">10</div><div class="lbl">ကျန်ချိန် (စက္ကန့်) ⏰</div></div>
+    </div>
+    <button class="star-btn" id="starBtn" type="button" aria-label="ကြယ်ကို နှိပ်ပါ">⭐</button>
+    <div class="result" id="starResult"></div>
+    <p class="center" style="margin:14px 0 0">
+      <button class="btn" id="starStart" type="button">▶️ စမယ်</button>
+    </p>
+  </section>
+
+  <!-- 5. Memory -->
+  <section class="card" id="memory">
+    <div class="card-head">
+      <div class="icon">🃏</div>
+      <div>
+        <h2>မှတ်ဉာဏ် ကတ်ဂိမ်း</h2>
+        <p class="desc">Memory Game — တူတဲ့ ပုံလေးတွေ အတွဲလိုက် ရှာပါ</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="memMoves">0</div><div class="lbl">လှန်ထားတာ 🃏</div></div>
+      <div class="stat"><div class="num" id="memPairs">0 / 6</div><div class="lbl">တွဲမိတာ 💞</div></div>
+    </div>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <div class="result" id="memResult"></div>
+    <p class="center" style="margin:16px 0 0">
+      <button class="btn soft" id="memReset" type="button">🔀 အသစ် ပြန်စမယ်</button>
+    </p>
+  </section>
+
+  <!-- 6. Gift boxes -->
+  <section class="card" id="gift">
+    <div class="card-head">
+      <div class="icon">🎁</div>
+      <div>
+        <h2>လက်ဆောင်ပုံး ၃ ပုံး</h2>
+        <p class="desc">ပုံးလေးတွေကို နှိပ်ပြီး အံ့အားသင့်စရာလေးတွေ ဖွင့်ကြည့်ပါ</p>
+      </div>
+    </div>
+    <div class="gifts" id="gifts"></div>
+    <div class="msg-box" id="giftBox">ဘယ်ပုံးကို အရင် ဖွင့်မလဲ? 🎀</div>
+  </section>
+
+  <!-- 7. Compliment -->
+  <section class="card" id="compliment">
+    <div class="card-head">
+      <div class="icon">💌</div>
+      <div>
+        <h2>ချီးကျူးစာ</h2>
+        <p class="desc">စိတ်ညစ်နေရင် ဒီခလုတ်လေး နှိပ်လိုက်နော်</p>
+      </div>
+    </div>
+    <div class="msg-box" id="compBox">သူငယ်ချင်းအတွက်<br>ချီးကျူးစာလေး ရှိတယ် 💌</div>
+    <p class="center" style="margin:16px 0 0">
+      <button class="btn" id="compBtn" type="button">ချီးကျူးစာ 💌</button>
+    </p>
+  </section>
+
+  <!-- 8. Quiz -->
+  <section class="card" id="quiz">
+    <div class="card-head">
+      <div class="icon">🌈</div>
+      <div>
+        <h2>သူငယ်ချင်း Quiz</h2>
+        <p class="desc">အဖြေမှား မရှိဘူး — ကြိုက်တာ ရွေးလိုက်ရုံပဲ 😄</p>
+      </div>
+    </div>
+    <div class="quiz-progress" id="quizProgress"><span></span><span></span><span></span></div>
+    <div id="quizBody"></div>
+    <div class="result" id="quizResult"></div>
+  </section>
+
+  <!-- Telegram -->
+  <section class="tg-card">
+    <h2>ကစားပြီးရင် Boss ကို ပြောပြနော် 💬</h2>
+    <p>အမှတ်ဘယ်လောက် ရလဲ၊ ဘယ် game အကြိုက်ဆုံးလဲ — Telegram ကနေ စာပို့ပြီး ပြောပြလို့ရတယ်</p>
+    <a class="tg-btn" href="https://t.me/thetpaingkyaw34" target="_blank" rel="noopener">Boss ကို စာပို့ရန် 💬</a>
+  </section>
+
+  <footer>Made with 💖 by Boss<br>သူငယ်ချင်းအတွက် အထူးလုပ်ပေးထားတာပါ 🌸</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+    return a;
+  }
+
+  /* ---------- event logging (fire-and-forget) ---------- */
+  var SUPABASE_URL = "https://mdacwipfuahdrmjjvgqv.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_kwXLmq-Z8DQIbmiG6JTI3w_GfZh6FlQ";
+  function logEvent(eventType, detail){
+    try{
+      fetch(SUPABASE_URL + "/rest/v1/fun_game_events", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ event_type: eventType, detail: detail == null ? "" : String(detail) }),
+        keepalive: true
+      }).catch(function(){});
+    }catch(e){}
+  }
+  logEvent("page_open", "");
+  document.addEventListener("click", function(ev){
+    var a = ev.target.closest ? ev.target.closest('a[href*="t.me/thetpaingkyaw34"]') : null;
+    if(a) logEvent("telegram_tapped", "");
+  });
+
+  /* ---------- floating background ---------- */
+  var floaties = $("floaties");
+  var floatChars = ["💗","💖","⭐","🌸","✨","💛"];
+  for(var i=0;i<16;i++){
+    var s=document.createElement("span");
+    s.className="floaty";
+    s.textContent=pick(floatChars);
+    s.style.left=rand(0,96)+"vw";
+    s.style.fontSize=rand(14,30)+"px";
+    s.style.animationDuration=rand(11,22)+"s";
+    s.style.animationDelay=(-rand(0,20))+"s";
+    floaties.appendChild(s);
+  }
+
+  /* ---------- confetti burst ---------- */
+  function confetti(count){
+    var chars=["💖","💗","⭐","🌸","🎉","💛","✨"];
+    for(var i=0;i<(count||50);i++){
+      var c=document.createElement("span");
+      c.className="confetti";
+      c.textContent=pick(chars);
+      c.style.left=rand(0,97)+"vw";
+      c.style.fontSize=rand(18,36)+"px";
+      c.style.animationDuration=rand(2.2,4)+"s";
+      c.style.animationDelay=rand(0,0.5)+"s";
+      document.body.appendChild(c);
+      (function(el){ setTimeout(function(){ el.remove(); },5200); })(c);
+    }
+  }
+
+  /* ---------- 1. Heart Catcher ---------- */
+  var arena=$("arena"), arenaHint=$("arenaHint");
+  var heartScoreEl=$("heartScore"), heartTimeEl=$("heartTime");
+  var heartStart=$("heartStart"), heartResult=$("heartResult");
+  var heartPlaying=false, heartScore=0, heartTimers=[];
+
+  function clearHeartTimers(){ heartTimers.forEach(clearInterval); heartTimers=[]; }
+
+  function spawnHeart(){
+    if(!heartPlaying) return;
+    var h=document.createElement("button");
+    h.type="button";
+    h.className="fall-heart";
+    h.textContent=pick(["💖","💗","💛","🌸","⭐","💕"]);
+    h.setAttribute("aria-label","အသည်း");
+    var w=arena.clientWidth;
+    h.style.left=rand(0,Math.max(10,w-64))+"px";
+    h.style.animationDuration=rand(2.4,3.8)+"s";
+    h.addEventListener("pointerdown",function(ev){
+      ev.preventDefault();
+      if(!heartPlaying || h.dataset.done) return;
+      h.dataset.done="1";
+      heartScore++;
+      heartScoreEl.textContent=heartScore;
+      var plus=document.createElement("span");
+      plus.className="plus-one"; plus.textContent="+1";
+      plus.style.left=(h.offsetLeft+14)+"px";
+      plus.style.top=(h.offsetTop)+"px";
+      arena.appendChild(plus);
+      setTimeout(function(){ plus.remove(); },850);
+      h.textContent="✨";
+      h.style.animationPlayState="paused";
+      setTimeout(function(){ h.remove(); },160);
+    });
+    h.addEventListener("animationend",function(){ h.remove(); });
+    arena.appendChild(h);
+  }
+
+  function endHeartGame(){
+    heartPlaying=false;
+    clearHeartTimers();
+    arena.querySelectorAll(".fall-heart").forEach(function(el){ el.remove(); });
+    heartStart.disabled=false;
+    heartStart.textContent="🔁 နောက်တစ်ခါ ကစားမယ်";
+    var msg;
+    if(heartScore>=25) msg="ဝါး! အသည်း "+heartScore+" လုံး ဖမ်းမိတယ် 🏆<br>သူငယ်ချင်းက အရမ်း မြန်တာပဲနော် 💖";
+    else if(heartScore>=15) msg="တော်လိုက်တာ! အသည်း "+heartScore+" လုံး ရတယ် 🎉<br>Boss ကိုတောင် အနိုင်ရတော့မယ် 😄";
+    else if(heartScore>=7) msg="ကောင်းတယ်! အသည်း "+heartScore+" လုံး ဖမ်းမိတယ် 🌸<br>နောက်တစ်ခါ ပိုရအောင် ကြိုးစားကြည့်နော်";
+    else msg="အသည်းလေး "+heartScore+" လုံး ရတယ် 💗<br>မစိုးရိမ်နဲ့နော် — နောက်တစ်ခါ ပိုဖမ်းနိုင်မှာပါ ✨";
+    heartResult.innerHTML=msg;
+    heartResult.classList.add("show");
+    logEvent("heart_catcher_score", heartScore);
+    if(heartScore>=15) confetti(45);
+  }
+
+  heartStart.addEventListener("click",function(){
+    if(heartPlaying) return;
+    heartPlaying=true; heartScore=0;
+    heartScoreEl.textContent="0";
+    var timeLeft=30;
+    heartTimeEl.textContent=timeLeft;
+    heartResult.classList.remove("show");
+    arenaHint.style.display="none";
+    arena.querySelectorAll(".fall-heart").forEach(function(el){ el.remove(); });
+    heartStart.disabled=true;
+    heartStart.textContent="ကစားနေတယ်… 💖";
+    spawnHeart();
+    heartTimers.push(setInterval(spawnHeart,620));
+    heartTimers.push(setInterval(function(){
+      timeLeft--;
+      heartTimeEl.textContent=Math.max(0,timeLeft);
+      if(timeLeft<=0) endHeartGame();
+    },1000));
+  });
+
+  /* ---------- 2. Runaway No button ---------- */
+  var runway=$("runway"), noBtn=$("noBtn"), yesBtn=$("yesBtn");
+  var dodgeNote=$("dodgeNote"), yesResult=$("yesResult");
+  var dodges=0, yesDone=false;
+  var dodgeTexts=[
+    "ဟယ်… ခလုတ်က ပြေးသွားပြီ 🙈",
+    "မမိသေးဘူးလား? 😄",
+    "ဒီခလုတ်က ရှက်တတ်တယ် ထင်တယ် 🌸",
+    "ဖမ်းလို့ မရတော့ဘူးနော် 💕",
+    "ဟုတ်တယ်ပဲ နှိပ်လိုက်တော့နော် 💖",
+    "ခလုတ်လေးက သေးသေးလေး ဖြစ်သွားပြီ 🥺"
+  ];
+  var noLabels=["မဟုတ်ဘူး 🙈","ဟင့်အင်း 😝","မဖြစ်ဘူး 🙊","ပြေးပြီ 🏃‍♀️","မမိဘူး 😜","🥺"];
+
+  function dodge(){
+    if(yesDone) return;
+    dodges++;
+    var rw=runway.clientWidth, rh=runway.clientHeight;
+    var scale=Math.max(0.45, 1 - dodges*0.09);
+    noBtn.style.fontSize=(16*scale+4)+"px";
+    noBtn.style.padding=(14*scale+3)+"px "+(28*scale+6)+"px";
+    noBtn.textContent=noLabels[Math.min(dodges,noLabels.length-1)];
+    /* position after size change */
+    requestAnimationFrame(function(){
+      var bw=noBtn.offsetWidth, bh=noBtn.offsetHeight;
+      var maxX=Math.max(4,rw-bw-8), maxY=Math.max(4,rh-bh-8);
+      noBtn.style.left=rand(4,maxX)+"px";
+      noBtn.style.top=rand(4,maxY)+"px";
+      noBtn.style.right="auto";
+      noBtn.style.transform="none";
+    });
+    var yesScale=1+Math.min(dodges,6)*0.07;
+    yesBtn.style.transform="translateY(-50%) scale("+yesScale+")";
+    dodgeNote.textContent=dodgeTexts[Math.min(dodges-1,dodgeTexts.length-1)];
+  }
+  noBtn.addEventListener("pointerenter",dodge);
+  noBtn.addEventListener("pointerdown",function(ev){ ev.preventDefault(); dodge(); });
+  noBtn.addEventListener("click",function(ev){ ev.preventDefault(); });
+
+  yesBtn.addEventListener("click",function(){
+    if(yesDone) return;
+    yesDone=true;
+    logEvent("yes_pressed", "");
+    var toast=$("toast");
+    toast.textContent="Boss ကို ပြောလိုက်ပြီ 💌";
+    toast.classList.add("show");
+    setTimeout(function(){ toast.classList.remove("show"); }, 3600);
+    confetti(80);
+    yesResult.innerHTML="ဟုတ်ပြီ! အမြဲ သူငယ်ချင်းပဲနော် 💖<br>Boss က အရမ်း ပျော်သွားပြီ 🎉🌸";
+    yesResult.classList.add("show");
+    dodgeNote.textContent="";
+    noBtn.style.display="none";
+    yesBtn.textContent="အမြဲ သူငယ်ချင်း 💖";
+  });
+
+  /* ---------- 3. Lucky message ---------- */
+  var luckyMessages=[
+    "ဒီနေ့ သူငယ်ချင်းဆီ ကံကောင်းခြင်းတွေ အများကြီး လာနေတယ် ✨",
+    "ပြုံးလိုက်နော် — ဒီနေ့ တစ်ယောက်ယောက်က သူငယ်ချင်းအပြုံးကို မြင်ပြီး ပျော်သွားမှာ 🌸",
+    "ဒီနေ့ စားချင်တာ စားရမယ့်နေ့ 🍓 ကံက အရမ်း ကောင်းနေတယ်",
+    "စိတ်ထဲက ဆုတောင်းလေး မကြာခင် ပြည့်လာတော့မယ် ⭐",
+    "ဒီနေ့ သူငယ်ချင်းက အလှဆုံးနေ့ ဖြစ်နေတယ် 💖 ကိုယ့်ကိုယ်ကို ယုံကြည်လိုက်နော်",
+    "ပျော်စရာ သတင်းကောင်းလေး ကြားရတော့မယ် 🎉 စောင့်ကြည့်နော်",
+    "ဒီနေ့ ဘယ်သွားသွား လမ်းမှာ ပန်းလေးတွေ တွေ့ရမယ် 🌷",
+    "အခက်အခဲတွေ အားလုံး ဒီနေ့ကစပြီး လွယ်ကူသွားတော့မယ် 🌈",
+    "သူငယ်ချင်းရဲ့ ကြိုးစားမှုကို လူတွေ သတိထားမိတော့မယ် ✨",
+    "ဒီနေ့ အိပ်ရာဝင်ရင် ကောင်းတဲ့ အိပ်မက်လေး မက်ရမယ် 🌙💗",
+    "ကံကောင်းတဲ့ အရောင်က ပန်းရောင် 💗 ဒီနေ့ ပန်းရောင်လေး ဝတ်ကြည့်နော်",
+    "ဒီနေ့ Boss က သူငယ်ချင်းကို သတိရနေတယ် 😊 စာလေး ပို့လိုက်ပါလား"
+  ];
+  var lastLucky=-1;
+  $("luckyBtn").addEventListener("click",function(){
+    var idx;
+    do{ idx=Math.floor(Math.random()*luckyMessages.length); }while(idx===lastLucky);
+    lastLucky=idx;
+    var box=$("luckyBox");
+    box.textContent=luckyMessages[idx];
+    box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+  });
+
+  /* ---------- 4. Star tap ---------- */
+  var starBtn=$("starBtn"), starStart=$("starStart");
+  var starCountEl=$("starCount"), starTimeEl=$("starTime"), starResult=$("starResult");
+  var starPlaying=false, starCount=0, starTimer=null;
+  starBtn.disabled=true;
+
+  starStart.addEventListener("click",function(){
+    if(starPlaying) return;
+    starPlaying=true; starCount=0;
+    starCountEl.textContent="0";
+    var timeLeft=10;
+    starTimeEl.textContent=timeLeft;
+    starResult.classList.remove("show");
+    starBtn.disabled=false;
+    starStart.disabled=true;
+    starStart.textContent="နှိပ်ပါ နှိပ်ပါ! ⭐";
+    starTimer=setInterval(function(){
+      timeLeft--;
+      starTimeEl.textContent=Math.max(0,timeLeft);
+      if(timeLeft<=0){
+        clearInterval(starTimer);
+        starPlaying=false;
+        starBtn.disabled=true;
+        starStart.disabled=false;
+        starStart.textContent="🔁 နောက်တစ်ခါ ကစားမယ်";
+        var rank;
+        if(starCount>=60) rank="🏆 လက်မြန် ချန်ပီယံ!";
+        else if(starCount>=45) rank="🥇 ကြယ်မင်းသမီးလေး!";
+        else if(starCount>=30) rank="🥈 အရမ်း မြန်တယ်နော်!";
+        else if(starCount>=18) rank="🥉 တော်လိုက်တာ!";
+        else rank="🌸 ကြိုးစားတာ ကောင်းတယ်!";
+        starResult.innerHTML="၁၀ စက္ကန့်အတွင်း <b>"+starCount+" ခါ</b> နှိပ်နိုင်တယ် ⭐<br>"+rank;
+        starResult.classList.add("show");
+        logEvent("star_tap_score", starCount);
+        if(starCount>=30) confetti(45);
+      }
+    },1000);
+  });
+  starBtn.addEventListener("pointerdown",function(ev){
+    ev.preventDefault();
+    if(!starPlaying) return;
+    starCount++;
+    starCountEl.textContent=starCount;
+  });
+
+  /* ---------- 5. Memory game ---------- */
+  var memGrid=$("memoryGrid"), memMovesEl=$("memMoves"), memPairsEl=$("memPairs"), memResult=$("memResult");
+  var memFirst=null, memLock=false, memMoves=0, memMatched=0;
+
+  function buildMemory(){
+    memGrid.innerHTML="";
+    memFirst=null; memLock=false; memMoves=0; memMatched=0;
+    memMovesEl.textContent="0";
+    memPairsEl.textContent="0 / 6";
+    memResult.classList.remove("show");
+    var faces=["💖","⭐","🌸","🐱","🍓","🎀"];
+    var deck=shuffle(faces.concat(faces));
+    deck.forEach(function(face){
+      var card=document.createElement("button");
+      card.type="button";
+      card.className="mem-card";
+      card.dataset.face=face;
+      card.setAttribute("aria-label","ကတ်လှန်ပါ");
+      card.innerHTML='<span class="mem-inner"><span class="mem-face mem-front">💗</span><span class="mem-face mem-back">'+face+'</span></span>';
+      card.addEventListener("click",function(){
+        if(memLock || card.classList.contains("flipped")) return;
+        card.classList.add("flipped");
+        if(!memFirst){ memFirst=card; return; }
+        memMoves++;
+        memMovesEl.textContent=memMoves;
+        if(memFirst.dataset.face===card.dataset.face){
+          memFirst.classList.add("matched");
+          card.classList.add("matched");
+          memFirst=null;
+          memMatched++;
+          memPairsEl.textContent=memMatched+" / 6";
+          if(memMatched===6){
+            var praise = memMoves<=9 ? "မှတ်ဉာဏ် အရမ်း ကောင်းတာပဲ 🏆" : memMoves<=14 ? "တော်လိုက်တာ 🎉" : "နောက်ဆုံး အားလုံး တွဲမိသွားပြီ 🌸";
+            memResult.innerHTML="အားလုံး တွဲမိပြီ! "+memMoves+" ခါ လှန်ပြီး ပြီးသွားတယ် 💞<br>"+praise;
+            memResult.classList.add("show");
+            logEvent("memory_win", memMoves);
+            confetti(60);
+          }
+        }else{
+          memLock=true;
+          var a=memFirst, b=card;
+          memFirst=null;
+          setTimeout(function(){
+            a.classList.remove("flipped");
+            b.classList.remove("flipped");
+            memLock=false;
+          },750);
+        }
+      });
+      memGrid.appendChild(card);
+    });
+  }
+  $("memReset").addEventListener("click",buildMemory);
+  buildMemory();
+
+  /* ---------- 6. Gift boxes ---------- */
+  var giftsEl=$("gifts"), giftBox=$("giftBox");
+  var surprises=shuffle([
+    {icon:"💌", html:"သူငယ်ချင်းအတွက် စာလေး 💌<br>“သူငယ်ချင်းဖြစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်။ အမြဲ ပျော်ရွှင်ပါစေနော်” 🌸"},
+    {icon:"💖", html:"အသည်းမိုးရွာပြီ 💖💖💖<br>သူငယ်ချင်းဆီ အချစ်တွေ အများကြီး ပို့လိုက်တယ် ✨", burst:true},
+    {icon:"💬", html:'အံ့အားသင့်စရာက ဒါပဲ 😄<br>Boss ကို စာပို့ပြီး “လက်ဆောင်ပုံး ဖွင့်ပြီးပြီ” လို့ ပြောလိုက်နော်<br><a href="https://t.me/thetpaingkyaw34" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;background:linear-gradient(135deg,#ff6b9d,#e83e7c);color:#fff;text-decoration:none;font-weight:800;padding:12px 24px;border-radius:999px;min-height:48px">Boss ကို စာပို့ရန် 💬</a>'}
+  ]);
+  ["ပုံး ၁","ပုံး ၂","ပုံး ၃"].forEach(function(label,i){
+    var g=document.createElement("button");
+    g.type="button";
+    g.className="gift";
+    g.innerHTML='<span class="box">🎁</span><span class="cap">'+label+'<br>နှိပ်ဖွင့်ပါ</span>';
+    g.addEventListener("click",function(){
+      if(g.classList.contains("opened")) return;
+      g.classList.add("opened");
+      logEvent("gift_opened", label);
+      g.querySelector(".box").textContent=surprises[i].icon;
+      g.querySelector(".cap").innerHTML="ဖွင့်ပြီးပြီ ✨";
+      giftBox.innerHTML=surprises[i].html;
+      giftBox.classList.remove("pop"); void giftBox.offsetWidth; giftBox.classList.add("pop");
+      if(surprises[i].burst) confetti(70);
+    });
+    giftsEl.appendChild(g);
+  });
+
+  /* ---------- 7. Compliment ---------- */
+  var compliments=[
+    "သူငယ်ချင်းရဲ့ အပြုံးက နေ့တစ်နေ့ကို လင်းစေတယ် ☀️💖",
+    "သူငယ်ချင်းက စိတ်ထားကောင်းပြီး အရမ်း ချစ်ဖို့ကောင်းတယ် 🌸",
+    "သူငယ်ချင်းနဲ့ စကားပြောရတာ အမြဲ ပျော်ဖို့ကောင်းတယ် 😊",
+    "သူငယ်ချင်းရဲ့ ရယ်သံလေးက အရမ်း ချစ်စရာကောင်းတယ် 🎀",
+    "ဒီနေ့ သူငယ်ချင်းက ပန်းလေးတစ်ပွင့်လို လှနေတယ် 🌷",
+    "သူငယ်ချင်းက တော်လည်းတော်၊ ကြိုးစားလည်းကြိုးစားတယ် ⭐",
+    "သူငယ်ချင်းလိုမျိုး သူငယ်ချင်းရထားတာ ကံကောင်းလိုက်တာ 💗",
+    "သူငယ်ချင်းရဲ့ စိတ်ရှည်မှုကို Boss က လေးစားတယ် 🌈",
+    "ဘယ်လို အဝတ်အစားပဲ ဝတ်ဝတ် သူငယ်ချင်းနဲ့ လိုက်ဖက်တယ် ✨",
+    "သူငယ်ချင်းက ပတ်ဝန်းကျင်ကို ပျော်ရွှင်စေတဲ့သူ ဖြစ်တယ် 🎉"
+  ];
+  var lastComp=-1;
+  $("compBtn").addEventListener("click",function(){
+    var idx;
+    do{ idx=Math.floor(Math.random()*compliments.length); }while(idx===lastComp);
+    lastComp=idx;
+    var box=$("compBox");
+    box.textContent=compliments[idx];
+    box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+  });
+
+  /* ---------- 8. Quiz ---------- */
+  var quiz=[
+    {
+      q:"Boss က ဘာအရောင် ကြိုက်မယ်ထင်လဲ? 🎨",
+      opts:[
+        {t:"💗 ပန်းရောင်", r:"ဟုတ်တယ်! သူငယ်ချင်းအတွက် ပန်းရောင်လေးတွေ လုပ်ပေးထားတာလေ 💗"},
+        {t:"💙 အပြာရောင်", r:"အပြာရောင်လည်း ကြိုက်တယ်! သူငယ်ချင်း ခန့်မှန်းတာ တော်တယ် 💙"},
+        {t:"💛 အဝါရောင်", r:"အဝါရောင်က ပျော်ရွှင်တဲ့ အရောင်လေ — Boss နဲ့ လိုက်တယ်နော် 💛"},
+        {t:"🌈 အရောင်အားလုံး", r:"အမှန်ဆုံးပဲ! အရောင်အားလုံး ကြိုက်တယ် 🌈"}
+      ]
+    },
+    {
+      q:"သူငယ်ချင်းနဲ့ အတူ ဘာလုပ်ရင် အပျော်ဆုံးဖြစ်မလဲ? 😊",
+      opts:[
+        {t:"🎬 ရုပ်ရှင် အတူကြည့်တာ", r:"ကောင်းတယ်! Watch Together နဲ့ အတူကြည့်ကြမယ်နော် 🎬💕"},
+        {t:"🍜 မုန့်အတူစားတာ", r:"မုန့်စားရင်း စကားပြောတာ အကောင်းဆုံးပဲ 🍜😄"},
+        {t:"🎮 Game အတူကစားတာ", r:"ဒီ page က game တွေက အစပဲ ရှိသေးတယ် 🎮✨"},
+        {t:"💬 စကားတွေ အများကြီး ပြောတာ", r:"ဟုတ်တယ်! သူငယ်ချင်းနဲ့ ပြောရင် အချိန်ကုန်တာ မသိဘူး 💬💗"}
+      ]
+    },
+    {
+      q:"Boss ကို တစ်ခွန်းတည်း ပြောရရင် ဘာပြောမလဲ? 💌",
+      opts:[
+        {t:"😊 ကျေးဇူးတင်ပါတယ်", r:"Boss ကလည်း ကျေးဇူးတင်ပါတယ် သူငယ်ချင်း 💖"},
+        {t:"🎮 Game က ပျော်ဖို့ကောင်းတယ်", r:"ပျော်တယ်ဆိုရင် Boss က အရမ်း ဝမ်းသာတယ် 🎉"},
+        {t:"🌸 အမြဲ သူငယ်ချင်းပဲနော်", r:"အဲ့ဒါ အကောင်းဆုံး အဖြေပဲ! အမြဲ သူငယ်ချင်းပဲနော် 💖🌸"},
+        {t:"🍓 မုန့်ကျွေးပါ", r:"ဟားဟား 😄 နောက်တစ်ခါ မုန့်ကျွေးမယ်နော် 🍓"}
+      ]
+    }
+  ];
+  var quizBody=$("quizBody"), quizResult=$("quizResult"), quizProgress=$("quizProgress");
+  var quizStep=0;
+
+  function renderQuiz(){
+    var bars=quizProgress.children;
+    for(var i=0;i<bars.length;i++) bars[i].className = i<quizStep ? "done" : "";
+    if(quizStep>=quiz.length){
+      quizBody.innerHTML="";
+      quizResult.innerHTML="Quiz ပြီးသွားပြီ 🎉<br>အဖြေအားလုံး မှန်တယ် — ဘာလို့လဲဆိုတော့ သူငယ်ချင်းက အကောင်းဆုံးမို့လို့ပဲ 💖🌈";
+      quizResult.classList.add("show");
+      confetti(60);
+      var again=document.createElement("p");
+      again.className="center"; again.style.margin="14px 0 0";
+      var b=document.createElement("button");
+      b.type="button"; b.className="btn soft"; b.textContent="🔁 Quiz ပြန်ဖြေမယ်";
+      b.addEventListener("click",function(){
+        quizStep=0; quizResult.classList.remove("show"); renderQuiz();
+      });
+      again.appendChild(b);
+      quizBody.appendChild(again);
+      return;
+    }
+    var item=quiz[quizStep];
+    quizBody.innerHTML="";
+    var q=document.createElement("p");
+    q.className="quiz-q";
+    q.textContent="မေးခွန်း "+(quizStep+1)+" / ၃ — "+item.q;
+    quizBody.appendChild(q);
+    var opts=document.createElement("div");
+    opts.className="quiz-opts";
+    item.opts.forEach(function(opt){
+      var btn=document.createElement("button");
+      btn.type="button"; btn.className="quiz-opt"; btn.textContent=opt.t;
+      btn.addEventListener("click",function(){
+        if(btn.disabled) return;
+        logEvent("quiz_answered", item.q + " -> " + opt.t);
+        btn.classList.add("picked");
+        opts.querySelectorAll("button").forEach(function(x){ x.disabled=true; });
+        var react=document.createElement("div");
+        react.className="result show";
+        react.textContent=opt.r;
+        quizBody.appendChild(react);
+        var nextWrap=document.createElement("p");
+        nextWrap.className="center"; nextWrap.style.margin="14px 0 0";
+        var next=document.createElement("button");
+        next.type="button"; next.className="btn";
+        next.textContent = quizStep===quiz.length-1 ? "ရလဒ် ကြည့်မယ် 🎉" : "နောက်မေးခွန်း ▶️";
+        next.addEventListener("click",function(){ quizStep++; renderQuiz(); });
+        nextWrap.appendChild(next);
+        quizBody.appendChild(nextWrap);
+      });
+      opts.appendChild(btn);
+    });
+    quizBody.appendChild(opts);
+  }
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
